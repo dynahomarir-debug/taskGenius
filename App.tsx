@@ -13,6 +13,7 @@ const App: React.FC = () => {
   
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
   const [sortBy, setSortBy] = useState<'DATE' | 'PRIORITY'>('DATE');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     localStorage.setItem('tasks', JSON.stringify(tasks));
@@ -35,7 +36,9 @@ const App: React.FC = () => {
   };
 
   const deleteTask = (id: string) => {
-    setTasks(prev => prev.filter(t => t.id !== id));
+    if (window.confirm('Etes-vous sûr de vouloir supprimer cette tâche ?')) {
+      setTasks(prev => prev.filter(t => t.id !== id));
+    }
   };
 
   const updateTask = (updatedTask: Task) => {
@@ -45,10 +48,18 @@ const App: React.FC = () => {
   };
 
   const filteredTasks = useMemo(() => {
-    let result = [...tasks];
-    
-    if (filter === 'ACTIVE') result = result.filter(t => !t.completed);
-    if (filter === 'COMPLETED') result = result.filter(t => t.completed);
+    let result = tasks.filter(task => {
+      const matchesSearch = 
+        task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        task.description.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesFilter = 
+        filter === 'ALL' || 
+        (filter === 'ACTIVE' && !task.completed) || 
+        (filter === 'COMPLETED' && task.completed);
+      
+      return matchesSearch && matchesFilter;
+    });
 
     result.sort((a, b) => {
       if (sortBy === 'PRIORITY') {
@@ -59,7 +70,7 @@ const App: React.FC = () => {
     });
 
     return result;
-  }, [tasks, filter, sortBy]);
+  }, [tasks, filter, sortBy, searchQuery]);
 
   const stats = useMemo(() => ({
     total: tasks.length,
@@ -70,9 +81,23 @@ const App: React.FC = () => {
   return (
     <Layout>
       <div className="max-w-4xl mx-auto">
+        {/* Search Header Extension */}
+        <div className="mb-8 flex flex-col md:flex-row gap-4">
+          <div className="relative flex-1 group">
+            <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors"></i>
+            <input 
+              type="text"
+              placeholder="Search tasks, categories, or descriptions..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-2xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+            />
+          </div>
+        </div>
+
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600">
                 <i className="fas fa-layer-group"></i>
@@ -83,7 +108,7 @@ const App: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">
                 <i className="fas fa-circle-check"></i>
@@ -94,7 +119,7 @@ const App: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center gap-4">
               <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600">
                 <i className="fas fa-clock"></i>
@@ -109,8 +134,8 @@ const App: React.FC = () => {
 
         <TaskForm onAdd={addTask} />
 
-        {/* Filters and Search */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        {/* Filters and Search UI */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 sticky top-0 bg-slate-50/80 backdrop-blur-sm py-2 z-10">
           <div className="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
             <button 
               onClick={() => setFilter('ALL')}
@@ -137,10 +162,10 @@ const App: React.FC = () => {
             <select 
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'DATE' | 'PRIORITY')}
-              className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+              className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
             >
-              <option value="DATE">Recent</option>
-              <option value="PRIORITY">Priority</option>
+              <option value="DATE">Recent First</option>
+              <option value="PRIORITY">By Priority</option>
             </select>
           </div>
         </div>
@@ -148,12 +173,20 @@ const App: React.FC = () => {
         {/* Task List */}
         <div className="space-y-4 pb-20">
           {filteredTasks.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200">
+            <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 animate-in fade-in duration-500">
               <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
-                <i className="fas fa-clipboard-list text-2xl"></i>
+                <i className="fas fa-search text-2xl"></i>
               </div>
-              <h3 className="text-slate-800 font-semibold text-lg">No tasks found</h3>
-              <p className="text-slate-500">Time to relax, or create a new goal!</p>
+              <h3 className="text-slate-800 font-semibold text-lg">No matches found</h3>
+              <p className="text-slate-500">Try adjusting your filters or search terms.</p>
+              {searchQuery && (
+                <button 
+                  onClick={() => setSearchQuery('')}
+                  className="mt-4 text-indigo-600 font-bold hover:underline"
+                >
+                  Clear search
+                </button>
+              )}
             </div>
           ) : (
             filteredTasks.map(task => (
