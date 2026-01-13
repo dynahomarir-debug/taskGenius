@@ -19,9 +19,39 @@ const App: React.FC = () => {
   const [filter, setFilter] = useState<'ALL' | 'ACTIVE' | 'COMPLETED'>('ALL');
   const [sortBy, setSortBy] = useState<'DATE' | 'PRIORITY'>('DATE');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeNotification, setActiveNotification] = useState<Task | null>(null);
 
   useEffect(() => {
     localStorage.setItem('tasks', JSON.stringify(tasks));
+  }, [tasks]);
+
+  // Système de vérification des rappels
+  useEffect(() => {
+    const checkReminders = () => {
+      const now = new Date();
+      const updatedTasks = [...tasks];
+      let triggered = false;
+
+      updatedTasks.forEach((task, index) => {
+        if (task.reminderAt && !task.reminderTriggered && !task.completed) {
+          const reminderTime = new Date(task.reminderAt);
+          if (now >= reminderTime) {
+            triggered = true;
+            updatedTasks[index] = { ...task, reminderTriggered: true };
+            setActiveNotification(task);
+            // Auto-dismiss notification after 10 seconds
+            setTimeout(() => setActiveNotification(null), 10000);
+          }
+        }
+      });
+
+      if (triggered) {
+        setTasks(updatedTasks);
+      }
+    };
+
+    const interval = setInterval(checkReminders, 30000); // Toutes les 30 secondes
+    return () => clearInterval(interval);
   }, [tasks]);
 
   const addTask = (newTask: Omit<Task, 'id' | 'createdAt' | 'subTasks'>) => {
@@ -85,6 +115,24 @@ const App: React.FC = () => {
 
   return (
     <Layout>
+      {/* Toast Notification Système */}
+      {activeNotification && (
+        <div className="fixed top-6 right-6 left-6 md:left-auto md:w-96 z-50 animate-in slide-in-from-right duration-500">
+          <div className="bg-indigo-600 text-white p-4 rounded-2xl shadow-2xl border border-indigo-400 flex items-center gap-4">
+            <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-xl shrink-0">
+              <i className="fas fa-bell animate-bounce"></i>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-bold text-indigo-200 uppercase tracking-widest">Rappel de tâche</p>
+              <h4 className="font-bold truncate">{activeNotification.title}</h4>
+            </div>
+            <button onClick={() => setActiveNotification(null)} className="p-2 hover:bg-white/10 rounded-lg">
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="max-w-4xl mx-auto">
         <div className="mb-8 flex flex-col md:flex-row gap-4">
           <div className="relative flex-1 group">

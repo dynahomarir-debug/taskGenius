@@ -14,12 +14,22 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
   const [priority, setPriority] = useState<Priority>(Priority.MEDIUM);
   const [category, setCategory] = useState<Category>(Category.WORK);
   const [dueDate, setDueDate] = useState('');
+  const [reminderAt, setReminderAt] = useState('');
   const [isCategorizing, setIsCategorizing] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    onAdd({ title, description, completed: false, priority, category, dueDate });
+    onAdd({ 
+      title, 
+      description, 
+      completed: false, 
+      priority, 
+      category, 
+      dueDate,
+      reminderAt: reminderAt || undefined,
+      reminderTriggered: false
+    });
     reset();
   };
 
@@ -29,6 +39,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
     setPriority(Priority.MEDIUM);
     setCategory(Category.WORK);
     setDueDate('');
+    setReminderAt('');
     setIsOpen(false);
   };
 
@@ -57,7 +68,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
           Ajouter une tâche
         </button>
       ) : (
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xl">
+        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xl animate-in fade-in zoom-in duration-200">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-4">
               <div>
@@ -93,7 +104,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-1">Priorité</label>
-                  <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl">
+                  <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl outline-none">
                     <option value={Priority.LOW}>Basse</option>
                     <option value={Priority.MEDIUM}>Moyenne</option>
                     <option value={Priority.HIGH}>Haute</option>
@@ -101,18 +112,24 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAdd }) => {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-1">Catégorie</label>
-                  <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl">
+                  <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl outline-none">
                     {Object.values(Category).map(cat => <option key={cat} value={cat}>{cat}</option>)}
                   </select>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1">Échéance</label>
-                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl" />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1">Échéance</label>
+                  <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl outline-none" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 mb-1">Rappel <i className="fas fa-bell text-xs text-indigo-500"></i></label>
+                  <input type="datetime-local" value={reminderAt} onChange={(e) => setReminderAt(e.target.value)} className="w-full px-4 py-2 bg-slate-50 border rounded-xl outline-none" />
+                </div>
               </div>
               <div className="flex gap-3 pt-4">
-                <button type="button" onClick={reset} className="flex-1 py-2 text-slate-600">Annuler</button>
-                <button type="submit" className="flex-1 py-2 bg-indigo-600 text-white rounded-xl font-bold">Créer</button>
+                <button type="button" onClick={reset} className="flex-1 py-2 text-slate-600 font-medium hover:bg-slate-50 rounded-xl transition-all">Annuler</button>
+                <button type="submit" className="flex-1 py-2 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all">Créer la tâche</button>
               </div>
             </div>
           </div>

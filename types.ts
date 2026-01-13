@@ -28,6 +28,8 @@ export interface Task {
   priority: Priority;
   category: Category;
   dueDate: string;
+  reminderAt?: string; // ISO string format
+  reminderTriggered?: boolean;
   createdAt: number;
   subTasks: SubTask[];
 }

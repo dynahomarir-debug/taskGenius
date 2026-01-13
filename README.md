@@ -1,20 +1,63 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
 
-# Run and deploy your AI Studio app
+# 🚀 TaskGenius AI - Gestionnaire de Tâches Intelligent
 
-This contains everything you need to run your app locally.
+TaskGenius AI est une application moderne de gestion de tâches qui allie la simplicité d'une To-Do list classique à la puissance de l'Intelligence Artificielle (Google Gemini).
 
-View your app in AI Studio: https://ai.studio/apps/drive/16aiQi1Bhu-Qx_Rk8NEQlAfDMsOElZwEQ
+## ✨ Fonctionnalités Principales
 
-## Run Locally
+- **Gestion CRUD complète** : Ajouter, afficher, modifier et supprimer des tâches.
+- **Organisation intelligente** : Catégorisation automatique et gestion des priorités.
+- **Assistance IA** : Décomposition automatique des tâches complexes en sous-tâches actionnables via Gemini AI.
+- **Système de Rappels** : Planification de notifications pour ne jamais manquer une échéance.
+- **Recherche & Filtrage** : Retrouvez vos tâches instantanément grâce à une barre de recherche performante.
+- **Design Responsive** : Interface élégante et ergonomique optimisée pour Web et Mobile.
+- **Persistance des données** : Vos tâches sont sauvegardées localement dans votre navigateur.
 
-**Prerequisites:**  Node.js
+## 🛠️ Installation
 
+1. **Cloner le dépôt** :
+   ```bash
+   git clone https://github.com/dynahomarir-debug/taskGenius.git
+   cd taskgenius-ai
+   ```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+2. **Installer les dépendances** :
+   ```bash
+   npm install
+   ```
+
+3. **Configuration de l'API** :
+   Le projet nécessite une clé API Google Gemini. Assurez-vous d'avoir configuré votre variable d'environnement `API_KEY`.
+
+## 🚀 Lancement
+
+Pour lancer l'application en mode développement :
+```bash
+npm run dev
+```
+L'application sera accessible sur `http://localhost:3000`.
+
+## 📖 Guide d'Utilisation
+
+1. **Ajouter une tâche** : Cliquez sur le bouton "Ajouter une tâche". Saisissez le titre. L'IA suggérera automatiquement une catégorie et une priorité.
+2. **Utiliser l'IA** : Sur chaque tâche, cliquez sur l'icône ✨ (Magic wand) pour que l'IA décompose votre tâche en étapes concrètes.
+3. **Modifier une tâche** : Survoler une tâche et cliquer sur l'icône de crayon pour éditer les détails en ligne.
+4. **Définir un rappel** : Lors de la création ou modification, choisissez une date et heure de rappel. Une notification s'affichera au moment voulu.
+5. **Marquer comme terminé** : Cochez la case à gauche du titre de la tâche.
+
+## 🧪 Spécifications Techniques (Génie Logiciel)
+
+### Besoins Fonctionnels
+- Création/Modification/Suppression (CRUD).
+- Marquage de complétion.
+- Calcul des statistiques de productivité.
+- Système de notifications temps réel.
+
+### Besoins Non-Fonctionnels
+- **Ergonomie** : Interface épurée avec Tailwind CSS.
+- **Performance** : Filtrage via `useMemo` pour une fluidité maximale.
+- **Disponibilité** : Fonctionne hors-ligne grâce au `localStorage`.
+- **Accessibilité** : Respect des standards ARIA.
+
+---
+Réalisé dans le cadre du projet académique de Génie Logiciel.
