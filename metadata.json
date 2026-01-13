@@ -1,0 +1,8 @@
+{
+  "name": "TaskGenius AI",
+  "description": "A professional-grade task manager with AI-powered sub-task generation, categorization, and productivity analytics.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
