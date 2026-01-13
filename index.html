@@ -14,6 +14,10 @@
             background-color: #f8fafc;
         }
     </style>
+    <script>
+      // Shim process.env pour éviter les erreurs "process is not defined" dans le navigateur
+      window.process = window.process || { env: { API_KEY: "" } };
+    </script>
 <script type="importmap">
 {
   "imports": {
@@ -27,5 +31,7 @@
 </head>
 <body>
     <div id="root"></div>
+    <!-- Point d'entrée de l'application -->
+    <script type="module" src="./index.tsx"></script>
 </body>
 </html>
